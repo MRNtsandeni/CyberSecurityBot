@@ -3,12 +3,24 @@
   "WorkspaceRootPath": "C:\\Users\\ntsan\\OneDrive\\Documents\\CyberSecurityBot3\\prog6221-g1-2026-poe-Ntsandeni\\CyberSecurityBot3\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{09EA7894-097C-4D31-9EBA-164AA7FD2C0A}|CyberSecurityBot3\\CyberSecurityBot3.csproj|c:\\users\\ntsan\\onedrive\\documents\\cybersecuritybot3\\prog6221-g1-2026-poe-ntsandeni\\cybersecuritybot3\\cybersecuritybot3\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
-      "RelativeMoniker": "D:0:0:{09EA7894-097C-4D31-9EBA-164AA7FD2C0A}|CyberSecurityBot3\\CyberSecurityBot3.csproj|solutionrelative:cybersecuritybot3\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+      "AbsoluteMoniker": "D:0:0:{7F88C24A-621D-785C-91F0-9B134444395F}|CyberSecurityBot3\\CyberSecurityBot3.csproj|c:\\users\\ntsan\\onedrive\\documents\\cybersecuritybot3\\prog6221-g1-2026-poe-ntsandeni\\cybersecuritybot3\\cybersecuritybot3\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{7F88C24A-621D-785C-91F0-9B134444395F}|CyberSecurityBot3\\CyberSecurityBot3.csproj|solutionrelative:cybersecuritybot3\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{09EA7894-097C-4D31-9EBA-164AA7FD2C0A}|CyberSecurityBot3\\CyberSecurityBot3.csproj|c:\\users\\ntsan\\onedrive\\documents\\cybersecuritybot3\\prog6221-g1-2026-poe-ntsandeni\\cybersecuritybot3\\cybersecuritybot3\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{09EA7894-097C-4D31-9EBA-164AA7FD2C0A}|CyberSecurityBot3\\CyberSecurityBot3.csproj|solutionrelative:cybersecuritybot3\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{7F88C24A-621D-785C-91F0-9B134444395F}|CyberSecurityBot3\\CyberSecurityBot3.csproj|c:\\users\\ntsan\\onedrive\\documents\\cybersecuritybot3\\prog6221-g1-2026-poe-ntsandeni\\cybersecuritybot3\\cybersecuritybot3\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7F88C24A-621D-785C-91F0-9B134444395F}|CyberSecurityBot3\\CyberSecurityBot3.csproj|solutionrelative:cybersecuritybot3\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7F88C24A-621D-785C-91F0-9B134444395F}|CyberSecurityBot3\\CyberSecurityBot3.csproj|c:\\users\\ntsan\\onedrive\\documents\\cybersecuritybot3\\prog6221-g1-2026-poe-ntsandeni\\cybersecuritybot3\\cybersecuritybot3\\chatbotlogic.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7F88C24A-621D-785C-91F0-9B134444395F}|CyberSecurityBot3\\CyberSecurityBot3.csproj|solutionrelative:cybersecuritybot3\\chatbotlogic.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7F88C24A-621D-785C-91F0-9B134444395F}|CyberSecurityBot3\\CyberSecurityBot3.csproj|c:\\users\\ntsan\\onedrive\\documents\\cybersecuritybot3\\prog6221-g1-2026-poe-ntsandeni\\cybersecuritybot3\\cybersecuritybot3\\logo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7F88C24A-621D-785C-91F0-9B134444395F}|CyberSecurityBot3\\CyberSecurityBot3.csproj|solutionrelative:cybersecuritybot3\\logo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7F88C24A-621D-785C-91F0-9B134444395F}|CyberSecurityBot3\\CyberSecurityBot3.csproj|c:\\users\\ntsan\\onedrive\\documents\\cybersecuritybot3\\prog6221-g1-2026-poe-ntsandeni\\cybersecuritybot3\\cybersecuritybot3\\audio.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7F88C24A-621D-785C-91F0-9B134444395F}|CyberSecurityBot3\\CyberSecurityBot3.csproj|solutionrelative:cybersecuritybot3\\audio.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -18,8 +30,21 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 1,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ChatBotLogic.cs",
+              "DocumentMoniker": "C:\\Users\\ntsan\\OneDrive\\Documents\\CyberSecurityBot3\\prog6221-g1-2026-poe-Ntsandeni\\CyberSecurityBot3\\CyberSecurityBot3\\ChatBotLogic.cs",
+              "RelativeDocumentMoniker": "CyberSecurityBot3\\ChatBotLogic.cs",
+              "ToolTip": "C:\\Users\\ntsan\\OneDrive\\Documents\\CyberSecurityBot3\\prog6221-g1-2026-poe-Ntsandeni\\CyberSecurityBot3\\CyberSecurityBot3\\ChatBotLogic.cs",
+              "RelativeToolTip": "CyberSecurityBot3\\ChatBotLogic.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-06-21T16:26:31.951Z",
+              "EditorCaption": ""
+            },
             {
               "$type": "Document",
               "DocumentIndex": 0,
@@ -40,9 +65,35 @@
               "RelativeDocumentMoniker": "CyberSecurityBot3\\MainWindow.xaml.cs",
               "ToolTip": "C:\\Users\\ntsan\\OneDrive\\Documents\\CyberSecurityBot3\\prog6221-g1-2026-poe-Ntsandeni\\CyberSecurityBot3\\CyberSecurityBot3\\MainWindow.xaml.cs",
               "RelativeToolTip": "CyberSecurityBot3\\MainWindow.xaml.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAHgAAAAAAAAAAAAowFsAAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-06-21T16:05:14.599Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Audio.cs",
+              "DocumentMoniker": "C:\\Users\\ntsan\\OneDrive\\Documents\\CyberSecurityBot3\\prog6221-g1-2026-poe-Ntsandeni\\CyberSecurityBot3\\CyberSecurityBot3\\Audio.cs",
+              "RelativeDocumentMoniker": "CyberSecurityBot3\\Audio.cs",
+              "ToolTip": "C:\\Users\\ntsan\\OneDrive\\Documents\\CyberSecurityBot3\\prog6221-g1-2026-poe-Ntsandeni\\CyberSecurityBot3\\CyberSecurityBot3\\Audio.cs",
+              "RelativeToolTip": "CyberSecurityBot3\\Audio.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAABCAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-06-21T16:22:27.8Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Logo.cs",
+              "DocumentMoniker": "C:\\Users\\ntsan\\OneDrive\\Documents\\CyberSecurityBot3\\prog6221-g1-2026-poe-Ntsandeni\\CyberSecurityBot3\\CyberSecurityBot3\\Logo.cs",
+              "RelativeDocumentMoniker": "CyberSecurityBot3\\Logo.cs",
+              "ToolTip": "C:\\Users\\ntsan\\OneDrive\\Documents\\CyberSecurityBot3\\prog6221-g1-2026-poe-Ntsandeni\\CyberSecurityBot3\\CyberSecurityBot3\\Logo.cs",
+              "RelativeToolTip": "CyberSecurityBot3\\Logo.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-06-21T16:16:28.594Z",
               "EditorCaption": ""
             }
           ]

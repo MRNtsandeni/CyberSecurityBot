@@ -1,13 +1,6 @@
-﻿//now used on the Form instead of the console 
+﻿using System;
 
-using System;
-using System.Drawing;
-using System.Threading; // Required for the delay
-using Colorful;
-using Console = Colorful.Console;
-
-//Gemini,2026
-namespace CyberSecurity_Bot_2
+namespace CyberSecurityBot3
 {
     internal class Logo
     {
@@ -28,4 +21,5 @@ namespace CyberSecurity_Bot_2
         }
     }
 }
+
 //Gemini,2026

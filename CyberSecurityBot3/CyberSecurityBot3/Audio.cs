@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Media;
-using System.Windows.Forms;
-using CyberSecurity_Bot_2.Properties; // links page/file to resources 
+using System.Windows; // Uses WPF's MessageBox instead of WinForms
 
-namespace CyberSecurity_Bot_2
+namespace CyberSecurityBot3
 {
     internal class Audio
     {
@@ -11,19 +10,17 @@ namespace CyberSecurity_Bot_2
         {
             try
             {
-                //Using the audio that is placed in the Resources.resx
-                //Intro to C#: Extra - SoundPlayer in Console Apps by Michael Hadley - https://youtu.be/wAYN2BABnG0?si=GpiqpxNYabYknNeF 
-                //Gemini,2026
+                // Accessing the audio directly from your project resources
                 SoundPlayer player = new SoundPlayer(Properties.Resources.CrushVC);
                 player.Play();
             }
             catch (Exception ex)
             {
-                // MessageBox instead of ConsoleWrite in the console 
-                MessageBox.Show("C.R.U.S.H. Audio wiped out! Reason: " + ex.Message);
+                MessageBox.Show("C.R.U.S.H. Audio wiped out! Reason: " + ex.Message, "Audio Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
     }
+
 }
 
 //Intro to C#: Extra - SoundPlayer in Console Apps by Michael Hadley - https://youtu.be/wAYN2BABnG0?si=GpiqpxNYabYknNeF 

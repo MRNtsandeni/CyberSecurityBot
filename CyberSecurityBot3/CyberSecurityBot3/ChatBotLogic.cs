@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 
-namespace CyberSecurity_Bot_2
+namespace CyberSecurityBot3
 {
     // Reference: Andrew TroelSen and Phil Japikse Pro C# 10 with .NET 6
     //Gemini,2026
