@@ -18,7 +18,7 @@
 
             <ListBox x:Name="ChatListBox" Grid.Row="0" 
                      Background="#0D0D0D" BorderThickness="0" 
-                     VerticalScrollBarVisibility="Auto" Padding="5"
+                     ScrollViewer.VerticalScrollBarVisibility ="Auto" Padding="5"
                      HorizontalContentAlignment="Stretch">
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
