@@ -31,6 +31,9 @@ namespace CyberSecurityBot3
         // tracking list to find out what it did for the user
         private List<string> actionSummaryHistory = new List<string>();
 
+        // Tracks pagination for the 5-10 log rubric requirement
+        private int currentLogViewOffset = 0;
+
         private Dictionary<string, List<string>> conversationData;
         private List<string> lingoResponses = new List<string>
         {
@@ -38,6 +41,12 @@ namespace CyberSecurityBot3
             "Whoa, you're speaking my language now, dude!",
             "Righteous! You've got the surfer spirit."
         };
+
+        // Allowsvisual  controls to post events to the central rolling action history
+        public void ExternalLogAction(string actionDescription)
+        {
+            actionSummaryHistory.Add(actionDescription);
+        }
 
         private Random rng = new Random();
 
@@ -67,7 +76,7 @@ namespace CyberSecurityBot3
             InitializeQuizQuestions();
         }
 
-        //==========================Quiz questions=============
+        //Quiz or mini game questions
         private void InitializeQuizQuestions()
         {
             quizQuestions = new List<QuizQuestions>
@@ -140,7 +149,7 @@ namespace CyberSecurityBot3
         {
             string lowInput = input.ToLower();
 
-            // Mini game quiz state engine
+            // Mini game quiz state engine or brain
             if (IsInQuizMode)
             {
                 string cleanAnswer = input.Trim().ToUpper();
@@ -172,6 +181,9 @@ namespace CyberSecurityBot3
                         ? "Great job! You’re a cybersecurity pro!"
                         : "It's okay, you need to more pratice learing how to surf the waves! \n Try again when you're ready";
 
+                    // Simplified Activity Log Statement
+                    actionSummaryHistory.Add($"Finished the quiz with a score of {finalScore}/{quizQuestions.Count}.");
+
                     return $"{feedback}\n\n================================\n🏁 **QUIZ COMPLETE!**🏁\nYour Final Score: **{finalScore} / {quizQuestions.Count}**\nFeedback: *{rankMessage}*\n================================";
                 }
 
@@ -183,9 +195,11 @@ namespace CyberSecurityBot3
                 IsInQuizMode = true;
                 CurrentQuestionIndex = 0;
                 Score = 0;
+                // Simplified Activity Log Statement
+                actionSummaryHistory.Add("Started a new cybersecurity quiz.");
                 return $"Righteous! Let's kick off the Cybersecurity Quiz Mini-Game. I'll test you on {quizQuestions.Count} questions. Type your answer to lock it in!\n\n{GetQuestionString(0)}";
             }
-            // ===================================================================
+            
 
             // STEP 1 FALLBACK: User just type "yes" or random things while out of context
             if (CurrentTaskState == TaskState.AwaitingDetails)
@@ -219,7 +233,8 @@ namespace CyberSecurityBot3
                     // If the user says no task will save without a reminder 
                     CurrentTaskState = TaskState.Idle;
                     TempReminderDate = null;
-                    actionSummaryHistory.Add($"Task added: '{TempTaskTitle}' (no reminder set).");
+                    // Simplified Activity Log Statement
+                    actionSummaryHistory.Add($"Saved the task '{TempTaskTitle}' with no reminder.");
                     return "SAVE_TASK_SIGNAL_NO_DATE";
                 }
             }
@@ -229,7 +244,7 @@ namespace CyberSecurityBot3
             {
                 int days = 1; // Default choice
 
-                // Takes digits from user  inputs
+                // Takes digits or number of days from user inputs
                 string digits = new string(input.Where(char.IsDigit).ToArray());
                 if (!string.IsNullOrEmpty(digits) && int.TryParse(digits, out int parsedDays))
                 {
@@ -239,9 +254,11 @@ namespace CyberSecurityBot3
                 TempReminderDate = DateTime.Now.AddDays(days);
                 CurrentTaskState = TaskState.Idle;
 
-                actionSummaryHistory.Add($"Reminder set for '{TempTaskTitle}' tomorrow.");
+                // Simplified Activity Log Statement
+                actionSummaryHistory.Add($"Saved the task '{TempTaskTitle}' with a reminder for {days} days from now.");
                 return "SAVE_TASK_SIGNAL_WITH_DATE";
             }
+
 
             // --- Finding natural language variations use string manippulation 
             if (lowInput.StartsWith("remind me to "))
@@ -261,12 +278,13 @@ namespace CyberSecurityBot3
                 TempTaskDescription = "Extracted automatically via NLP syntax identification routing.";
                 TempReminderDate = DateTime.Now.AddDays(1);
 
-                actionSummaryHistory.Add($"Reminder set for '{TempTaskTitle}' tomorrow.");
+                // Simplified Activity Log Statement
+                actionSummaryHistory.Add($"Set a quick reminder for '{TempTaskTitle}' tomorrow.");
                 return $"Reminder set for '{TempTaskTitle}' on tomorrow's date.";
             }
 
             // Direct Task Generation Pattern matching "add a task to [task detail]"
-            if (lowInput.StartsWith("add a task to ") || lowInput.StartsWith("add task to ") || lowInput.StartsWith("create task to "))
+            if (lowInput.StartsWith("add a task to ") || lowInput.StartsWith("add task to ") || lowInput.StartsWith("create task to ") || lowInput.StartsWith("add task"))
             {
                 string extractedText = input;
 
@@ -292,43 +310,72 @@ namespace CyberSecurityBot3
                 TempTaskTitle = extractedText;
                 TempTaskDescription = "Extracted automatically via NLP syntax identification routing.";
 
+                // Simplified Activity Log Statement
+                actionSummaryHistory.Add($"Created a new task for '{TempTaskTitle}'.");
                 CurrentTaskState = TaskState.AwaitingReminderChoice;
                 return $"Task added: '{TempTaskTitle}' Would you like to set a reminder for this task?";
             }
 
-            // Tracking action hostory 
-            if (lowInput.Contains("what have you done for me") || lowInput.Contains("recent actions") || lowInput.Contains("summary of actions") || lowInput.Contains("history"))
+            // Tracking action history 
+            if (lowInput.Contains("what have you done for me") || lowInput.Contains("recent actions") || lowInput.Contains("summary of actions") || lowInput.Contains("history") || lowInput.Contains("show activity log") || lowInput.Contains("show log") || (lowInput.Contains("show more") && currentLogViewOffset > 0))
             {
                 if (actionSummaryHistory.Count == 0)
                 {
                     return "I haven't performed any database actions during this session loop yet. ";
                 }
 
-                string summary = "Here's what you asked me to do:\n";
-                for (int i = 0; i < actionSummaryHistory.Count; i++)
+                // Reset offset if they are asking fresh and not saying "show more"
+                if (!lowInput.Contains("show more"))
                 {
-                    summary += $"{i + 1}. {actionSummaryHistory[i]}\n";
+                    currentLogViewOffset = 0;
                 }
-                return summary.TrimEnd();
+
+                int itemsPerPage = 5;
+                int totalItems = actionSummaryHistory.Count;
+
+                // shows only 5 to 10 rows of data or activity 
+                string summary = $"--- 📝 SYSTEM ACTIVITY LOG (Showing {currentLogViewOffset + 1} to {Math.Min(currentLogViewOffset + itemsPerPage, totalItems)} of {totalItems}) ---\n";
+
+                for (int i = currentLogViewOffset; i < currentLogViewOffset + itemsPerPage && i < totalItems; i++)
+                {
+                    summary += $"\n[{i + 1}] {actionSummaryHistory[i]}";
+                }
+
+                currentLogViewOffset += itemsPerPage;
+
+                // Check if there are more items remaining to show
+                if (currentLogViewOffset < totalItems)
+                {
+                    summary += "\n\n🤙 There's more in the pipeline! Type *'show more'* if you want to more.";
+                }
+                else
+                {
+                    summary += "\n\n🏁 That's everything logged for this run, dude!";
+                    currentLogViewOffset = 0; // Reset pagination engine loop
+                }
+
+                return summary;
             }
             // -------------------------------------------------------------------------------------------------
 
             //Trigger to add task
-            if (lowInput.Contains("add a task") || lowInput.Contains("create a task") || lowInput.Contains("new task"))
+            if (lowInput.Contains("add a task") || lowInput.Contains("create a task") || (lowInput.Contains("add task") || lowInput.Contains("new task")))
             {
                 CurrentTaskState = TaskState.AwaitingDetails;
                 return "Sure! What do you want to do? Format it like: 'Title - Description' so I can register it cleanly.";
             }
 
-            // Standard Conversational Routing Rules to  make it seem natural
+            // Making conversation sound more natural
             if (lowInput.Contains("tell me more") || lowInput.Contains("another tip"))
             {
+                // Simplified Activity Log Statement
+                actionSummaryHistory.Add("Asked for an extra security tip.");
                 if (lastTopic == "password") return "Ok Cool, here's more: " + GetRandomTip("password");
                 if (lastTopic == "phishing") return "Looks like we're catching the wave! Here's more: " + GetRandomTip("phishing");
                 return "What do you want more tips on? Security, Passwords or phishing?";
             }
 
-            if (lowInput.Contains("what is my favourite topic") || lowInput.Contains("what do i like") || lowInput.Contains("what's my favorite topic"))
+            if (lowInput.Contains("what is my favourite topic") || lowInput.Contains("what do i like") || lowInput.Contains("what's my favourite topic"))
             {
                 if (string.IsNullOrEmpty(FavTopic))
                     return "You haven't told me what you're into yet! Is it passwords or phishing?";
@@ -344,8 +391,8 @@ namespace CyberSecurityBot3
 
             if (lowInput.Contains("who are you") || lowInput.Contains("what do you do"))
             {
-                return "I'm C.R.U.S.H your cyber security" +
-                       " and I'm here to help keep you safe in the digital space!" +
+                return "I'm C.R.U.S.H your cyber security " +
+                       "and I'm here to help keep you safe in the digital space!" +
                        "Stoked to meet you!";
             }
 
@@ -419,9 +466,10 @@ namespace CyberSecurityBot3
     }
 }
 
+
 //C# WPF Tutorial #9 - MessageBox by Kampa Plays - https://youtu.be/VZ2cp8mBgvs?si=C493VnUGVlt-DdPN
 //C# Tutorial Text-Based Adventure Ep5: Slow-Print Text Animation by EnderUnknown, 2020 - https://youtu.be/BnExQ7JaY1c?si=zatHkpHU_lLiW8sP
 //WPF Entity Framework Core 5 - SQLite by Learning with Rodo - https://youtu.be/Jwkxxbc7BSw?si=ByFVGQf7Z4vdebMo
 //Gemini, 2026 
 // Andrew TroelSen and Phil Japikse Pro C# 10 with .NET 6
-// Mark Ciampa CompTIA Security+ Guide to Network Security Fundamentals. 8th ed. Boston: Cengage Learning. 
+// Mark Ciampa CompTIA Security+ Guide to Network Security Fundamentals. 8th ed. Boston: Cengage Learning.

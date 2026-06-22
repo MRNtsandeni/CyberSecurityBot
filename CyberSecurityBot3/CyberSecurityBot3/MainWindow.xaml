@@ -75,15 +75,29 @@
                          BorderThickness="0" Margin="0,0,0,15" Padding="5" 
                          FontFamily="Consolas" FontSize="12"/>
 
-                <Button x:Name="CompleteTaskButton" Grid.Row="2" Content="Mark Completed" 
-                        Background="#1A1A1A" Foreground="LimeGreen" BorderThickness="1" BorderBrush="LimeGreen" 
-                        Padding="10" FontWeight="Bold" Click="CompleteTaskButton_Click">
-                    <Button.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="8"/>
-                        </Style>
-                    </Button.Resources>
-                </Button>
+                <StackPanel Grid.Row="2">
+                    <Button x:Name="CompleteTaskButton" Content="Mark Completed" 
+                            Background="#1A1A1A" Foreground="LimeGreen" BorderThickness="1" BorderBrush="LimeGreen" 
+                            Padding="10" Margin="0,0,0,10" FontWeight="Bold" Click="CompleteTaskButton_Click">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="8"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+
+                    <Button x:Name="DeleteTaskButton" Content="Delete Task" 
+                            Background="#1A1A1A" Foreground="Red" BorderThickness="1" BorderBrush="Red" 
+                            Padding="10" FontWeight="Bold" Click="DeleteTaskButton_Click">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="8"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                </StackPanel>
+                
+                
             </Grid>
         </Border>
     </Grid>

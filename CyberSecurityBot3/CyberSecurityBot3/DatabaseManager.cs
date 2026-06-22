@@ -1,12 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
-//WPF Entity Framework Core 5 - SQLite by Learning with Rodo - https://youtu.be/Jwkxxbc7BSw?si=ByFVGQf7Z4vdebMo
-//Gemini, 2026 
-
-
-
+// WPF Entity Framework Core 5 - SQLite by Learning with Rodo - https://youtu.be/Jwkxxbc7BSw?si=ByFVGQf7Z4vdebMo
+// Reference: Andrew TroelSen and Phil Japikse Pro C# 10 with .NET 6
+// Gemini, 2026 
 namespace CyberSecurityBot3
 {
     internal class DatabaseManager
@@ -81,9 +80,39 @@ namespace CyberSecurityBot3
                 return false;
             }
         }
+
+        // Permanently removes a task from the database file
+        public bool DeleteTask(int taskId)
+        {
+            //Used to properly handle errors without crashing the app
+            try
+            {
+                using (var context = new CDbContext())
+                {
+                    // Looks for the task using its unique primary key
+                    var task = context.UserTasks.Find(taskId);
+
+                    if (task != null)
+                    {
+                        // Remove the row object from the collection
+                        context.UserTasks.Remove(task);
+
+                        // Commit changes to the local file
+                        context.SaveChanges();
+                        return true;
+                    }
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Simple debug log tracking for the output stream
+                Console.WriteLine("SQLite Engine Delete Error: " + ex.Message);
+                return false;
+            }
+        }
     }
 }
-
-//WPF Entity Framework Core 5 - SQLite by Learning with Rodo - https://youtu.be/Jwkxxbc7BSw?si=ByFVGQf7Z4vdebMo
+// WPF Entity Framework Core 5 - SQLite by Learning with Rodo - https://youtu.be/Jwkxxbc7BSw?si=ByFVGQf7Z4vdebMo
 // Reference: Andrew TroelSen and Phil Japikse Pro C# 10 with .NET 6
-//Gemini, 2026 
+// Gemini, 2026

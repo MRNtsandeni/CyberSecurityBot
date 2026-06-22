@@ -281,6 +281,43 @@ namespace CyberSecurityBot3
                 MessageBox.Show($"An error occurred while closing this task row: {ex.Message}", "System Exception", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
+
+        private void DeleteTaskButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (TasksListBox.SelectedItem == null)
+            {
+                MessageBox.Show("Please select an active task to delete.", "System Alert", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            string selectedItem = TasksListBox.SelectedItem.ToString();
+            if (selectedItem.StartsWith("["))
+            {
+                int closingBracket = selectedItem.IndexOf("]");
+                if (closingBracket > 1)
+                {
+                    string idString = selectedItem.Substring(1, closingBracket - 1);
+                    if (int.TryParse(idString, out int taskId))
+                    {
+                        MessageBoxResult result = MessageBox.Show($"Are you sure you want to permanently delete Task ID {taskId} from the local file?",
+                                                                  "Confirm Deletion", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+                        if (result == MessageBoxResult.Yes)
+                        {
+                            // Call your local SQLite deletion method
+                            bool isSuccess = db.DeleteTask(taskId);
+
+                            if (isSuccess)
+                            {
+                                brain.ExternalLogAction($"Permanently purged Task ID {taskId} from local storage execution.");
+                                AppendToChat($"[SYSTEM]: Task ID {taskId} has been permanently dropped.", Colors.Red);
+                                LoadTasksFromDatabase();
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -291,5 +328,3 @@ namespace CyberSecurityBot3
 //WPF Entity Framework Core 5 - SQLite by Learning with Rodo - https://youtu.be/Jwkxxbc7BSw?si=ByFVGQf7Z4vdebMo
 //Gemini, 2026 
 // Andrew TroelSen and Phil Japikse Pro C# 10 with .NET 6
-
-

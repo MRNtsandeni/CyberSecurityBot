@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CyberSecurityBot3")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ecc6b4510acec0c4aefee6e248c4efb73c85d690")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c376ad8ba8dcf7bd2390663a34d0bff1db4c9c9c")]
 [assembly: System.Reflection.AssemblyProductAttribute("CyberSecurityBot3")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CyberSecurityBot3")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
