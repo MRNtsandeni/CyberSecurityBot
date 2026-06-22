@@ -44,13 +44,13 @@ Look at the list view panel on the right side of your screen:
 ### 4. Playing the Cybersecurity Quiz
 
 Test your security knowledge with a 10+ question interactive game.
-* **Example:** Type `start quiz` or `quiz mef` into the chat.
+* **Example:** Type `start quiz` or `quiz me` into the chat.
 * **What happens:** The bot will walk you through questions one by one, give you instant feedback on whether you are right or wrong, and calculate your final score at the end.
 
 ### 5. Checking the Activity Log (With Pagination)
 
 The bot keeps a strict log of everything it does, but it only shows 5 items at a time so your screen stays clean.
-* **Step 1:** Type `Show activity log` or `What have you done for me?`.
+* **Step 1:** Type `Show activity log` or `What have you done for me?` or 'show log'.
 * **What happens:** The bot will show items 1 to 5.
 * **Step 2:** Type `show more`.
 * **What happens:** The bot naturally flips the page to reveal items 6 to 10!
