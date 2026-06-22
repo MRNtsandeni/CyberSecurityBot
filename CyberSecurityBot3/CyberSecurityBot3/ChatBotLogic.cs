@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CyberSecurityBot3
 {
-    // Reference: Andrew TroelSen and Phil Japikse Pro C# 10 with .NET 6
-    // Gemini, 2026
-
     internal class ChatBotLogic
     {
         //--Memory Recall & Introduction State--
@@ -14,8 +12,7 @@ namespace CyberSecurityBot3
         public string FavTopic { get; set; } = "";
         private string lastTopic = "";
 
-        // ================= NEW CONVERSATIONAL TASK STATES =================
-        // Tracks what step of task creation the user is currently completing
+        // Tracking what step of task creation the user is currently completing
         public enum TaskState { Idle, AwaitingDetails, AwaitingReminderChoice, AwaitingDaysCount }
         public TaskState CurrentTaskState { get; set; } = TaskState.Idle;
 
@@ -23,7 +20,13 @@ namespace CyberSecurityBot3
         public string TempTaskTitle { get; set; } = string.Empty;
         public string TempTaskDescription { get; set; } = string.Empty;
         public DateTime? TempReminderDate { get; set; } = null;
-        // ==================================================================
+
+        // ================= QUIZ MODE STATES =================
+        public bool IsInQuizMode { get; set; } = false;
+        public int CurrentQuestionIndex { get; set; } = 0;
+        public int Score { get; set; } = 0;
+        private List<QuizQuestions> quizQuestions = new List<QuizQuestions>();
+        // ====================================================
 
         private Dictionary<string, List<string>> conversationData;
         private List<string> lingoResponses = new List<string>
@@ -35,6 +38,7 @@ namespace CyberSecurityBot3
 
         private Random rng = new Random();
 
+        //Tips used when user asks
         public ChatBotLogic()
         {
             conversationData = new Dictionary<string, List<string>>
@@ -55,13 +59,130 @@ namespace CyberSecurityBot3
                     "Make sure to stay away from fishy sites."
                 }}
             };
+
+            // Initialize the 11 mixed quiz questions
+            InitializeQuizQuestions();
+        }
+
+        //==========================Quiz questions=============
+        private void InitializeQuizQuestions()
+        {
+            quizQuestions = new List<QuizQuestions>
+            {
+                new QuizQuestions {
+                    QuestionText = "What should you do if you receive an email asking for your password?",
+                    Options = new List<string> { "A) Reply with your password", "B) Delete the email", "C) Report the email as phishing", "D) Ignore it" },
+                    CorrectAnswer = "C",
+                    Explanation = "Correct! Reporting phishing emails helps security teams spot patterns and block future scams."
+                },
+                new QuizQuestions {
+                    QuestionText = "True or False: Using the same strong password across all your systems is perfectly safe.",
+                    CorrectAnswer = "False",
+                    Explanation = "No way, dude! If one account gets breached, hackers will use automated tools to try those same details everywhere."
+                },
+                new QuizQuestions {
+                    QuestionText = "A stranger calls claiming to be IT support and needs your login token to patch a critical glitch. What is this?",
+                    Options = new List<string> { "A) Ransomware", "B) Social Engineering/Vishing", "C) Patch Management", "D) DDoS Attack" },
+                    CorrectAnswer = "B",
+                    Explanation = "Exactly! Social engineering relies on tricking people into giving up gate credentials voluntarily."
+                },
+                new QuizQuestions {
+                    QuestionText = "True or False: The 'https://' padlock on a browser window means the website's content is 100% safe and trustworthy.",
+                    CorrectAnswer = "False",
+                    Explanation = "Padlocks only mean the connection is encrypted, dude. Scammers can easily setup encryption on malicious domains too!"
+                },
+                new QuizQuestions {
+                    QuestionText = "What is the best defense layer against unauthorized access to accounts if your password gets leaked?",
+                    Options = new List<string> { "A) Multi-Factor Authentication (MFA)", "B) Changing the desktop wallpaper", "C) Turning down screen brightness", "D) Using public guest networks" },
+                    CorrectAnswer = "A",
+                    Explanation = "Right on! MFA adds a necessary secondary verification code checkpoint that blocks remote attacks."
+                },
+                new QuizQuestions {
+                    QuestionText = "True or False: Urgent threats like 'Your bank account will be closed in 1 hour!' are classic signs of phishing.",
+                    CorrectAnswer = "True",
+                    Explanation = "Spot on! Attackers use artificial urgency to cause panic so you make quick mistakes."
+                },
+                new QuizQuestions {
+                    QuestionText = "What is it called when an unauthorized person physically follows an employee through a secure doorway?",
+                    Options = new List<string> { "A) Tailgating", "B) Phishing", "C) Whaling", "D) Smishing" },
+                    CorrectAnswer = "A",
+                    Explanation = "Correct! Tailgating is a physical security breach where people bypass entry badge systems."
+                },
+                new QuizQuestions {
+                    QuestionText = "You are working at a coffee shop on a public, open Wi-Fi network. What should you enable to secure your connection traffic?",
+                    Options = new List<string> { "A) Airplane Mode", "B) A Virtual Private Network (VPN)", "C) Disk Defragmenter", "D) Blue Light Filter" },
+                    CorrectAnswer = "B",
+                    Explanation = "Righteous! A VPN creates an encrypted tunnel that shields your data from local data sniffers."
+                },
+                new QuizQuestions {
+                    QuestionText = "Which of the following makes for the most secure password setup?",
+                    Options = new List<string> { "A) 'password123'", "B) Your date of birth", "C) A long, unpredictable passphrase mixing letters, numbers, and symbols", "D) Your favorite color" },
+                    CorrectAnswer = "C",
+                    Explanation = "Tubular! Long passphrases exponentially increase the difficulty for brute-force hacking scripts."
+                },
+                new QuizQuestions {
+                    QuestionText = "True or False: Ransomware is a type of malicious software that encrypts your files and holds them hostage for payment.",
+                    CorrectAnswer = "True",
+                    Explanation = "Correct. Ransomware locks up critical systems until an encryption key is processed."
+                },
+                new QuizQuestions {
+                    QuestionText = "True or False: 'Shoulder Surfing' refers to looking over someone's shoulder to steal credentials, PINs, or data.",
+                    CorrectAnswer = "True",
+                    Explanation = "Absolutely! Physical observation is an easy low-tech way to copy down sensitive inputs in public spaces."
+                }
+            };
         }
 
         public string GetResponse(string input)
         {
             string lowInput = input.ToLower();
 
-            // ================= CONVERSATIONAL TASK STATE ENGINE =================
+            // Mini game quiz state engine
+            if (IsInQuizMode)
+            {
+                string cleanAnswer = input.Trim().ToUpper();
+                QuizQuestions currentQ = quizQuestions[CurrentQuestionIndex];
+                string feedback = "";
+
+                bool isCorrect = cleanAnswer == currentQ.CorrectAnswer.ToUpper();
+                if (isCorrect)
+                {
+                    Score++;
+                    feedback = $"[CORRECT] 🏄‍ {currentQ.Explanation}";
+                }
+                else
+                {
+                    feedback = $"[INCORRECT] 🚨 Bummer! The correct answer was {currentQ.CorrectAnswer}.\n{currentQ.Explanation}";
+                }
+
+                CurrentQuestionIndex++;
+
+                if (CurrentQuestionIndex >= quizQuestions.Count)
+                {
+                    IsInQuizMode = false;
+                    int finalScore = Score;
+
+                    Score = 0;
+                    CurrentQuestionIndex = 0;
+
+                    string rankMessage = finalScore >= 9
+                        ? "Great job! You’re a cybersecurity pro!"
+                        : "It's okay, you need to more pratice learing how to surf the waves! \n Try again when you're ready";
+
+                    return $"{feedback}\n\n================================\n🏁 **QUIZ COMPLETE!**🏁\nYour Final Score: **{finalScore} / {quizQuestions.Count}**\nFeedback: *{rankMessage}*\n================================";
+                }
+
+                return $"{feedback}\n\n{GetQuestionString(CurrentQuestionIndex)}";
+            }
+
+            if (lowInput.Contains("play quiz") || lowInput.Contains("start quiz") || lowInput.Contains("quiz game") || lowInput.Contains("quiz me") || lowInput.Contains("test me"))
+            {
+                IsInQuizMode = true;
+                CurrentQuestionIndex = 0;
+                Score = 0;
+                return $"Righteous! Let's kick off the Cybersecurity Quiz Mini-Game. I'll test you on {quizQuestions.Count} questions. Type your answer to lock it in!\n\n{GetQuestionString(0)}";
+            }
+            // ===================================================================
 
             // STEP 1 FALLBACK: User just type "yes" or random things while out of context
             if (CurrentTaskState == TaskState.AwaitingDetails)
@@ -79,32 +200,32 @@ namespace CyberSecurityBot3
                 }
 
                 CurrentTaskState = TaskState.AwaitingReminderChoice;
-                return "Do you want to add a reminder for this task, dude?";
+                return "Alright dude, how about a reminder, so I can remind you?";
             }
 
-            // STEP 2: User answers whether they want a specific due date reminder
+            //Answer for if the user wants a reminder 
             if (CurrentTaskState == TaskState.AwaitingReminderChoice)
             {
                 if (lowInput.Contains("yes") || lowInput.Contains("yeah") || lowInput.Contains("sure"))
                 {
                     CurrentTaskState = TaskState.AwaitingDaysCount;
-                    return "Radical! How many days from now should I alert you? (e.g., '3 days from now' or just type the number '3')";
+                    return "Ok cool! How many days from now should I alert you? (e.g., '3 days from now' or just type the number '3')";
                 }
                 else
                 {
-                    // User says no, signal MainWindow to save immediately with no date
+                    // If the user says no task will save without a reminder 
                     CurrentTaskState = TaskState.Idle;
                     TempReminderDate = null;
                     return "SAVE_TASK_SIGNAL_NO_DATE";
                 }
             }
 
-            // STEP 3: User specifies the timeframe window configuration
+            // User specify the time frame
             if (CurrentTaskState == TaskState.AwaitingDaysCount)
             {
-                int days = 1; // Fallback default
+                int days = 1; // Default choice
 
-                // Extract digits cleanly from user phrase inputs
+                // Takes digits from user  inputs
                 string digits = new string(input.Where(char.IsDigit).ToArray());
                 if (!string.IsNullOrEmpty(digits) && int.TryParse(digits, out int parsedDays))
                 {
@@ -117,16 +238,14 @@ namespace CyberSecurityBot3
                 return "SAVE_TASK_SIGNAL_WITH_DATE";
             }
 
-            // TRIGGER: Initial declaration interception to start the interactive workflow loop
+            //Trigger to add task
             if (lowInput.Contains("add a task") || lowInput.Contains("create a task") || lowInput.Contains("new task"))
             {
                 CurrentTaskState = TaskState.AwaitingDetails;
                 return "Sure! What do you want to do? Format it like: 'Title - Description' so I can register it cleanly.";
             }
 
- 
-
-            // Standard Conversational Routing Rules
+            // Standard Conversational Routing Rules to  make it seem natural
             if (lowInput.Contains("tell me more") || lowInput.Contains("another tip"))
             {
                 if (lastTopic == "password") return "Ok Cool, here's more: " + GetRandomTip("password");
@@ -134,7 +253,7 @@ namespace CyberSecurityBot3
                 return "What do you want more tips on? Security, Passwords or phishing?";
             }
 
-            if (lowInput.Contains("what is my favorite topic") || lowInput.Contains("what do i like"))
+            if (lowInput.Contains("what is my favourite topic") || lowInput.Contains("what do i like") || lowInput.Contains("what's my favorite topic"))
             {
                 if (string.IsNullOrEmpty(FavTopic))
                     return "You haven't told me what you're into yet! Is it passwords or phishing?";
@@ -146,6 +265,20 @@ namespace CyberSecurityBot3
             {
                 return "The cool totally tubular dude that made me got my rad name from Nemo. " +
                        "Crush is the name of his favourite character in that movie!";
+            }
+
+            if (lowInput.Contains("who are you") || lowInput.Contains("what are you"))
+            {
+                return "I'm C.R.U.S.H your cyber security bot, " +
+                       "here to help keep you safe in the digital space!" +
+                       "\nStoked to meet you!";
+            }
+
+            if (lowInput.Contains("what do you like") || lowInput.Contains("what are you into"))
+            {
+                return "I'm totally into surfing the waves of the internet " +
+                       "and keeping you safe!" + 
+                       "\nThanks for asking :) ";
             }
 
             if (lowInput.Contains("privacy") || lowInput.Contains("security") || lowInput.Contains("password"))
@@ -182,7 +315,27 @@ namespace CyberSecurityBot3
                 return "EXIT_SIGNAL";
             }
 
-            return "Whoa dude, that wave is a bit messy. Can you rephrase? Try asking about my 'name', 'passwords', or say 'add a task'.";
+            return "Whoa dude, that wave is a bit messy. Can you rephrase? Try asking about my 'name', 'passwords', or say 'start quiz'.";
+        }
+
+        private string GetQuestionString(int index)
+        {
+            QuizQuestions questions = quizQuestions[index];
+            string formattedStr = $"🔹 **QUESTION {index + 1} of {quizQuestions.Count}:**\n{questions.QuestionText}\n";
+
+            if (questions.IsMultipleChoice)
+            {
+                foreach (string option in questions.Options)
+                {
+                    formattedStr += $"\n{option}";
+                }
+            }
+            else
+            {
+                formattedStr += "\n *Type 'True' or 'False'*";
+            }
+
+            return formattedStr;
         }
 
         private string GetRandomTip(string key)
@@ -192,5 +345,12 @@ namespace CyberSecurityBot3
     }
 }
 
-// Reference: Andrew TroelSen and Phil Japikse Pro C# 10 with .NET 6
-// Gemini, 2026
+//WPF Entity Framework Core 5 - SQLite by Learning with Rodo - https://youtu.be/Jwkxxbc7BSw?si=ByFVGQf7Z4vdebMo
+//Gemini, 2026 
+
+//C# WPF Tutorial #9 - MessageBox by Kampa Plays - https://youtu.be/VZ2cp8mBgvs?si=C493VnUGVlt-DdPN
+//C# Tutorial Text-Based Adventure Ep5: Slow-Print Text Animation by EnderUnknown, 2020 - https://youtu.be/BnExQ7JaY1c?si=zatHkpHU_lLiW8sP
+//WPF Entity Framework Core 5 - SQLite by Learning with Rodo - https://youtu.be/Jwkxxbc7BSw?si=ByFVGQf7Z4vdebMo
+//Gemini, 2026 
+// Andrew TroelSen and Phil Japikse Pro C# 10 with .NET 6
+// Mark Ciampa CompTIA Security+ Guide to Network Security Fundamentals. 8th ed. Boston: Cengage Learning. 
