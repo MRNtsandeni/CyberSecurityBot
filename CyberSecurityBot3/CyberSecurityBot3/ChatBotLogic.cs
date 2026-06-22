@@ -12,7 +12,7 @@ namespace CyberSecurityBot3
         public string FavTopic { get; set; } = "";
         private string lastTopic = "";
 
-        // Tracking what step of task creation the user is currently completing
+        // Tracking what step of the task  creation the user is currently completing
         public enum TaskState { Idle, AwaitingDetails, AwaitingReminderChoice, AwaitingDaysCount }
         public TaskState CurrentTaskState { get; set; } = TaskState.Idle;
 
@@ -21,12 +21,15 @@ namespace CyberSecurityBot3
         public string TempTaskDescription { get; set; } = string.Empty;
         public DateTime? TempReminderDate { get; set; } = null;
 
-        // ================= QUIZ MODE STATES =================
+        // Quiz mode state 
         public bool IsInQuizMode { get; set; } = false;
         public int CurrentQuestionIndex { get; set; } = 0;
         public int Score { get; set; } = 0;
         private List<QuizQuestions> quizQuestions = new List<QuizQuestions>();
-        // ====================================================
+        // -=============
+
+        // tracking list to find out what it did for the user
+        private List<string> actionSummaryHistory = new List<string>();
 
         private Dictionary<string, List<string>> conversationData;
         private List<string> lingoResponses = new List<string>
@@ -216,6 +219,7 @@ namespace CyberSecurityBot3
                     // If the user says no task will save without a reminder 
                     CurrentTaskState = TaskState.Idle;
                     TempReminderDate = null;
+                    actionSummaryHistory.Add($"Task added: '{TempTaskTitle}' (no reminder set).");
                     return "SAVE_TASK_SIGNAL_NO_DATE";
                 }
             }
@@ -235,8 +239,79 @@ namespace CyberSecurityBot3
                 TempReminderDate = DateTime.Now.AddDays(days);
                 CurrentTaskState = TaskState.Idle;
 
+                actionSummaryHistory.Add($"Reminder set for '{TempTaskTitle}' tomorrow.");
                 return "SAVE_TASK_SIGNAL_WITH_DATE";
             }
+
+            // --- Finding natural language variations use string manippulation 
+            if (lowInput.StartsWith("remind me to "))
+            {
+                string extractedText = System.Text.RegularExpressions.Regex.Replace(input, @"^remind me to ", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+
+                if (extractedText.ToLower().EndsWith(" tomorrow."))
+                {
+                    extractedText = extractedText.Substring(0, extractedText.Length - 10).Trim();
+                }
+                else if (extractedText.ToLower().EndsWith(" tomorrow"))
+                {
+                    extractedText = extractedText.Substring(0, extractedText.Length - 9).Trim();
+                }
+
+                TempTaskTitle = extractedText;
+                TempTaskDescription = "Extracted automatically via NLP syntax identification routing.";
+                TempReminderDate = DateTime.Now.AddDays(1);
+
+                actionSummaryHistory.Add($"Reminder set for '{TempTaskTitle}' tomorrow.");
+                return $"Reminder set for '{TempTaskTitle}' on tomorrow's date.";
+            }
+
+            // Direct Task Generation Pattern matching "add a task to [task detail]"
+            if (lowInput.StartsWith("add a task to ") || lowInput.StartsWith("add task to ") || lowInput.StartsWith("create task to "))
+            {
+                string extractedText = input;
+
+                if (lowInput.StartsWith("add a task to "))
+                    extractedText = System.Text.RegularExpressions.Regex.Replace(extractedText, @"^add a task to ", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                else if (lowInput.StartsWith("add task to "))
+                    extractedText = System.Text.RegularExpressions.Regex.Replace(extractedText, @"^add task to ", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                else if (lowInput.StartsWith("create task to "))
+                    extractedText = System.Text.RegularExpressions.Regex.Replace(extractedText, @"^create task to ", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                extractedText = extractedText.Trim();
+
+                if (extractedText.EndsWith("."))
+                {
+                    extractedText = extractedText.TrimEnd('.');
+                }
+
+                if (extractedText.ToLower().Contains("two - factor"))
+                {
+                    extractedText = extractedText.Replace("two - factor", "two-factor");
+                }
+
+                TempTaskTitle = extractedText;
+                TempTaskDescription = "Extracted automatically via NLP syntax identification routing.";
+
+                CurrentTaskState = TaskState.AwaitingReminderChoice;
+                return $"Task added: '{TempTaskTitle}' Would you like to set a reminder for this task?";
+            }
+
+            // Tracking action hostory 
+            if (lowInput.Contains("what have you done for me") || lowInput.Contains("recent actions") || lowInput.Contains("summary of actions") || lowInput.Contains("history"))
+            {
+                if (actionSummaryHistory.Count == 0)
+                {
+                    return "I haven't performed any database actions during this session loop yet. ";
+                }
+
+                string summary = "Here's what you asked me to do:\n";
+                for (int i = 0; i < actionSummaryHistory.Count; i++)
+                {
+                    summary += $"{i + 1}. {actionSummaryHistory[i]}\n";
+                }
+                return summary.TrimEnd();
+            }
+            // -------------------------------------------------------------------------------------------------
 
             //Trigger to add task
             if (lowInput.Contains("add a task") || lowInput.Contains("create a task") || lowInput.Contains("new task"))
@@ -267,18 +342,17 @@ namespace CyberSecurityBot3
                        "Crush is the name of his favourite character in that movie!";
             }
 
-            if (lowInput.Contains("who are you") || lowInput.Contains("what are you"))
+            if (lowInput.Contains("who are you") || lowInput.Contains("what do you do"))
             {
-                return "I'm C.R.U.S.H your cyber security bot, " +
-                       "here to help keep you safe in the digital space!" +
-                       "\nStoked to meet you!";
+                return "I'm C.R.U.S.H your cyber security" +
+                       " and I'm here to help keep you safe in the digital space!" +
+                       "Stoked to meet you!";
             }
 
             if (lowInput.Contains("what do you like") || lowInput.Contains("what are you into"))
             {
-                return "I'm totally into surfing the waves of the internet " +
-                       "and keeping you safe!" + 
-                       "\nThanks for asking :) ";
+                return "I'm totally into surfing the waves of the internet" +
+                       "and keeping you safe!" + "Thanks for asking :) ";
             }
 
             if (lowInput.Contains("privacy") || lowInput.Contains("security") || lowInput.Contains("password"))
@@ -344,9 +418,6 @@ namespace CyberSecurityBot3
         }
     }
 }
-
-//WPF Entity Framework Core 5 - SQLite by Learning with Rodo - https://youtu.be/Jwkxxbc7BSw?si=ByFVGQf7Z4vdebMo
-//Gemini, 2026 
 
 //C# WPF Tutorial #9 - MessageBox by Kampa Plays - https://youtu.be/VZ2cp8mBgvs?si=C493VnUGVlt-DdPN
 //C# Tutorial Text-Based Adventure Ep5: Slow-Print Text Animation by EnderUnknown, 2020 - https://youtu.be/BnExQ7JaY1c?si=zatHkpHU_lLiW8sP

@@ -8,11 +8,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 
 
-//Gemini,2026
-//C# WPF Tutorial #9 - MessageBox by Kampa Plays - https://youtu.be/VZ2cp8mBgvs?si=C493VnUGVlt-DdPN
-//C# Tutorial Text-Based Adventure Ep5: Slow-Print Text Animation by EnderUnknown, 2020 - https://youtu.be/BnExQ7JaY1c?si=zatHkpHU_lLiW8sP
-//Intro to C#: Extra - SoundPlayer in Console Apps by Michael Hadley - https://youtu.be/wAYN2BABnG0?si=GpiqpxNYabYknNeF 
-// Reference: Andrew TroelSen and Phil Japikse Pro C# 10 with .NET 6
 
 namespace CyberSecurityBot3
 {
@@ -53,7 +48,7 @@ namespace CyberSecurityBot3
         //C# Tutorial Text-Based Adventure Ep5: Slow-Print Text Animation by EnderUnknown, 2020 - https://youtu.be/BnExQ7JaY1c?si=zatHkpHU_lLiW8sP
         private async Task ShowLoadingAnimation()
         {
-            
+
             AppendToChat("[SYSTEM]: Initializing protocols...", Colors.Cyan);
 
             // 2. Create the container layout for our single, live-updating loading bubble
@@ -71,7 +66,7 @@ namespace CyberSecurityBot3
 
             TextBlock loadingTextBlock = new TextBlock()
             {
-                Text = "", 
+                Text = "",
                 FontSize = 13,
                 FontFamily = new FontFamily("Consolas"),
                 Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8A2BE2")) // BlueViolet
@@ -84,7 +79,7 @@ namespace CyberSecurityBot3
             ChatListBox.Items.Add(containerGrid);
             ChatListBox.ScrollIntoView(containerGrid);
 
-            
+
             string loadingBar = "";
             for (int i = 0; i < 10; i++)
             {
@@ -288,5 +283,13 @@ namespace CyberSecurityBot3
         }
     }
 }
+
+
+
+//C# WPF Tutorial #9 - MessageBox by Kampa Plays - https://youtu.be/VZ2cp8mBgvs?si=C493VnUGVlt-DdPN
+//C# Tutorial Text-Based Adventure Ep5: Slow-Print Text Animation by EnderUnknown, 2020 - https://youtu.be/BnExQ7JaY1c?si=zatHkpHU_lLiW8sP
+//WPF Entity Framework Core 5 - SQLite by Learning with Rodo - https://youtu.be/Jwkxxbc7BSw?si=ByFVGQf7Z4vdebMo
+//Gemini, 2026 
+// Andrew TroelSen and Phil Japikse Pro C# 10 with .NET 6
 
 
