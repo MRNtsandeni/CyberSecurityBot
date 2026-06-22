@@ -385,14 +385,14 @@ namespace CyberSecurityBot3
 
             if (lowInput.Contains("your name") || lowInput.Contains("nemo"))
             {
-                return "The cool totally tubular dude that made me got my rad name from Nemo. " +
-                       "Crush is the name of his favourite character in that movie!";
+                return "The cool totally tubular dude that made me got my rad name from 'Finding Nemo'. " +
+                       "Crush the turtle being the name of his favourite character in that movie!";
             }
 
             if (lowInput.Contains("who are you") || lowInput.Contains("what do you do"))
             {
                 return "I'm C.R.U.S.H your cyber security " +
-                       "and I'm here to help keep you safe in the digital space!" +
+                       "and I'm here to help keep you safe in the digital space! " +
                        "Stoked to meet you!";
             }
 
